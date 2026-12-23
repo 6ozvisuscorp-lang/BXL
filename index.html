@@ -66,8 +66,11 @@ p{margin:0}
 }
 
 /* map */
-/* Accueil personnalisé : identité et accès rapides aux préférences */
+/* Accueil personnalisé : commandes compactes sur mobile, visibles sur desktop */
 .home-personalization{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:var(--gut);z-index:6;display:flex;align-items:center;gap:7px;pointer-events:auto}
+.home-personalization-toggle{display:none;width:39px;height:39px;place-items:center;border:1px solid var(--line);border-radius:50%;background:rgba(19,20,27,.93);color:var(--fg);font-size:17px;cursor:pointer;backdrop-filter:blur(12px);box-shadow:0 5px 16px rgba(0,0,0,.16)}
+:root[data-theme="light"] .home-personalization-toggle{background:rgba(255,248,244,.96)}
+.home-personalization-actions{display:flex;align-items:center;gap:7px}
 .home-greeting{display:flex;align-items:center;gap:8px;max-width:min(62vw,270px);padding:6px 10px 6px 6px;border:1px solid var(--line);border-radius:999px;background:rgba(19,20,27,.91);color:var(--fg);backdrop-filter:blur(12px);box-shadow:0 5px 16px rgba(0,0,0,.16);cursor:pointer;text-align:left}
 :root[data-theme="light"] .home-greeting{background:rgba(255,248,244,.94)}
 .home-greeting-avatar{width:29px;height:29px;display:grid;place-items:center;flex:none;overflow:hidden;border-radius:50%;background:var(--surface-2);font-size:16px;border:1px solid var(--line)}
@@ -77,16 +80,15 @@ p{margin:0}
 .home-greeting-copy small{font-size:9px;color:var(--muted);white-space:nowrap}
 .home-quick{width:39px;height:39px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:rgba(19,20,27,.91);color:var(--fg);font-size:16px;cursor:pointer;backdrop-filter:blur(12px)}
 :root[data-theme="light"] .home-quick{background:rgba(255,248,244,.94)}
-.home-quick:focus-visible,.home-greeting:focus-visible{outline:2px solid var(--violet);outline-offset:3px}
+.home-quick:focus-visible,.home-greeting:focus-visible,.home-personalization-toggle:focus-visible{outline:2px solid var(--violet);outline-offset:3px}
 @media(max-width:390px){.home-greeting{max-width:54vw}.home-greeting-copy small{display:none}.home-quick{width:35px;height:35px}}
-/* iPhone : placer les commandes de personnalisation sous la recherche et les catégories.
-   Elles ne recouvrent ainsi plus le champ de recherche ni le bouton des filtres. */
+/* iPhone : un seul bouton discret; les actions se déplient à la demande. */
 @media(max-width:600px){
-  .home-personalization{
-    top:calc(env(safe-area-inset-top,0px) + 108px);
-    right:var(--gutr);
-    z-index:4;
-  }
+  .home-personalization{top:calc(env(safe-area-inset-top,0px) + 104px);right:var(--gutr);z-index:4;display:block}
+  .home-personalization-toggle{display:grid;margin-left:auto;width:35px;height:35px}
+  .home-personalization-actions{display:none;position:absolute;top:43px;right:0;align-items:flex-end;flex-direction:column;gap:7px;padding:8px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:0 10px 28px rgba(0,0,0,.24)}
+  .home-personalization.is-open .home-personalization-actions{display:flex}
+  .home-personalization .home-greeting{max-width:min(72vw,270px)}
 }
 
 .topbar{position:absolute;top:0;left:0;right:0;z-index:5;padding:12px var(--gutr) 0 var(--gut);display:flex;flex-direction:column;gap:8px;pointer-events:none}
@@ -1038,8 +1040,10 @@ function renderHomePersonalization(){
   var avatar=u.photo?'<img src="'+esc(u.photo)+'" alt="">':esc(u.mapEmoji||((name.charAt(0)||'🙂').toUpperCase()));
   var label=name?hello+', '+name:hello+' sur BXL Events';
   var themeLabel=P.theme==='light'?(L==='nl'?'Donker thema':L==='en'?'Dark theme':'Mode sombre'):(L==='nl'?'Licht thema':L==='en'?'Light theme':'Mode clair');
-  box.innerHTML='<button type="button" class="home-greeting" data-act="tab:profile" aria-label="'+esc(fallback)+' — '+esc(name||'profil')+'"><span class="home-greeting-avatar">'+avatar+'</span><span class="home-greeting-copy"><b>'+esc(label)+'</b><small>'+esc(fallback)+' · profil et préférences</small></span></button>'+
-    '<button type="button" class="home-quick" data-act="quickTheme" aria-label="'+esc(themeLabel)+'" title="'+esc(themeLabel)+'">'+(P.theme==='light'?'🌙':'☀️')+'</button>';
+  var isOpen=box.classList.contains('is-open');
+  box.innerHTML='<button type="button" class="home-personalization-toggle" data-act="toggleHomePersonalization" aria-expanded="'+String(isOpen)+'" aria-label="'+esc(fallback)+'" title="'+esc(fallback)+'">⚙️</button>'+ 
+    '<div class="home-personalization-actions"><button type="button" class="home-greeting" data-act="tab:profile" aria-label="'+esc(fallback)+' — '+esc(name||'profil')+'"><span class="home-greeting-avatar">'+avatar+'</span><span class="home-greeting-copy"><b>'+esc(label)+'</b><small>'+esc(fallback)+' · profil et préférences</small></span></button>'+
+    '<button type="button" class="home-quick" data-act="quickTheme" aria-label="'+esc(themeLabel)+'" title="'+esc(themeLabel)+'">'+(P.theme==='light'?'🌙':'☀️')+'</button></div>';
 }
 function renderOverlay(){
   renderHomePersonalization();
@@ -1723,6 +1727,7 @@ function celebrateParticipation(){
 /* ---------- actions ---------- */
 var ACT={
  tab:function(a){go(a)},
+ toggleHomePersonalization:function(a,el){var box=$('#homePersonalization');if(!box)return;var open=box.classList.toggle('is-open');el.setAttribute('aria-expanded',String(open));},
  quickTheme:function(){P.theme=P.theme==='light'?'dark':'light';STYLE=P.theme==='light'?STYLE_LIGHT:STYLE_DARK;document.documentElement.setAttribute('data-theme',P.theme);persist();if(map)map.setTheme(P.theme);renderHomePersonalization();if(S.tab==='profile')renderProfile();toast(P.theme==='light'?'Mode clair activé':'Mode sombre activé')},
  openChallenges:function(){challengesInProfile=true;$('#v-profile').hidden=true;$('#v-challenges').hidden=false;renderChallenges();$('#v-challenges').scrollTop=0;},
  backProfile:function(){challengesInProfile=false;$('#v-challenges').hidden=true;$('#v-profile').hidden=false;$('#v-profile').scrollTop=0;},
