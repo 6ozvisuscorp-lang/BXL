@@ -79,6 +79,16 @@ p{margin:0}
 :root[data-theme="light"] .home-quick{background:rgba(255,248,244,.94)}
 .home-quick:focus-visible,.home-greeting:focus-visible{outline:2px solid var(--violet);outline-offset:3px}
 @media(max-width:390px){.home-greeting{max-width:54vw}.home-greeting-copy small{display:none}.home-quick{width:35px;height:35px}}
+/* iPhone : placer les commandes de personnalisation sous la recherche et les catégories.
+   Elles ne recouvrent ainsi plus le champ de recherche ni le bouton des filtres. */
+@media(max-width:600px){
+  .home-personalization{
+    top:calc(env(safe-area-inset-top,0px) + 108px);
+    right:var(--gutr);
+    z-index:4;
+  }
+}
+
 .topbar{position:absolute;top:0;left:0;right:0;z-index:5;padding:12px var(--gutr) 0 var(--gut);display:flex;flex-direction:column;gap:8px;pointer-events:none}
 .topbar>*{pointer-events:auto}
 .searchrow{display:flex;gap:8px;max-width:560px}
