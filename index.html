@@ -66,32 +66,6 @@ p{margin:0}
 }
 
 /* map */
-/* Accueil personnalisé : commandes compactes sur mobile, visibles sur desktop */
-.home-personalization{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:var(--gut);z-index:6;display:flex;align-items:center;gap:7px;pointer-events:auto}
-.home-personalization-toggle{display:none;width:39px;height:39px;place-items:center;border:1px solid var(--line);border-radius:50%;background:rgba(19,20,27,.93);color:var(--fg);font-size:17px;cursor:pointer;backdrop-filter:blur(12px);box-shadow:0 5px 16px rgba(0,0,0,.16)}
-:root[data-theme="light"] .home-personalization-toggle{background:rgba(255,248,244,.96)}
-.home-personalization-actions{display:flex;align-items:center;gap:7px}
-.home-greeting{display:flex;align-items:center;gap:8px;max-width:min(62vw,270px);padding:6px 10px 6px 6px;border:1px solid var(--line);border-radius:999px;background:rgba(19,20,27,.91);color:var(--fg);backdrop-filter:blur(12px);box-shadow:0 5px 16px rgba(0,0,0,.16);cursor:pointer;text-align:left}
-:root[data-theme="light"] .home-greeting{background:rgba(255,248,244,.94)}
-.home-greeting-avatar{width:29px;height:29px;display:grid;place-items:center;flex:none;overflow:hidden;border-radius:50%;background:var(--surface-2);font-size:16px;border:1px solid var(--line)}
-.home-greeting-avatar img{width:100%;height:100%;object-fit:cover}
-.home-greeting-copy{min-width:0;display:grid;gap:1px}
-.home-greeting-copy b{font:700 11px var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.home-greeting-copy small{font-size:9px;color:var(--muted);white-space:nowrap}
-.home-quick-actions{display:flex;align-items:center;gap:7px}
-.home-quick{width:39px;height:39px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:rgba(19,20,27,.91);color:var(--fg);font-size:16px;cursor:pointer;backdrop-filter:blur(12px)}
-:root[data-theme="light"] .home-quick{background:rgba(255,248,244,.94)}
-.home-quick:focus-visible,.home-greeting:focus-visible,.home-personalization-toggle:focus-visible{outline:2px solid var(--violet);outline-offset:3px}
-@media(max-width:390px){.home-greeting{max-width:54vw}.home-greeting-copy small{display:none}.home-quick{width:35px;height:35px}}
-/* iPhone : un seul bouton discret; les actions se déplient à la demande. */
-@media(max-width:600px){
-  .home-personalization{top:calc(env(safe-area-inset-top,0px) + 104px);right:var(--gutr);z-index:4;display:block}
-  .home-personalization-toggle{display:grid;margin-left:auto;width:35px;height:35px}
-  .home-personalization-actions{display:none;position:absolute;top:43px;right:0;align-items:flex-end;flex-direction:column;gap:7px;padding:8px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:0 10px 28px rgba(0,0,0,.24)}
-  .home-personalization.is-open .home-personalization-actions{display:flex}
-  .home-personalization .home-greeting{max-width:min(72vw,270px)}
-}
-
 .topbar{position:absolute;top:0;left:0;right:0;z-index:5;padding:12px var(--gutr) 0 var(--gut);display:flex;flex-direction:column;gap:8px;pointer-events:none}
 .topbar>*{pointer-events:auto}
 .searchrow{display:flex;gap:8px;max-width:560px}
@@ -499,7 +473,6 @@ body{margin:0}
   <main id="stage">
     <section id="v-map" class="view">
       <div id="map" role="region" aria-label="Carte de Bruxelles"></div>
-      <div id="homePersonalization" class="home-personalization" aria-label="Personnalisation de l’accueil"></div>
       <div class="topbar">
         <div class="searchrow">
           <label class="searchbox" id="sbox"></label>
@@ -727,8 +700,6 @@ var IC={
  create:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
  saved:'<path d="M6 4h12v17l-6-4-6 4z"/>',
  profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
- message:'<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"/>',
- lock:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
  challenges:'<path d="m12 3 2.2 5 5.3.5-4 3.6 1.2 5.2-4.7-2.7-4.7 2.7 1.2-5.2-4-3.6 5.3-.5L12 3z"/>',
  outings:'<path d="M3 5h18v14H3zM3 9h18M8 3v4M16 3v4M7 13h3M14 13h3M7 16h3"/>',
  surprise:'<path d="m12 3 2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2L12 3z"/><path d="m19 15 1.2 2.8L23 19l-2.8 1.2L19 23l-1.2-2.8L15 19l2.8-1.2L19 15z"/>',
@@ -1037,19 +1008,7 @@ function renderTopEvents(){
   box.innerHTML='<div class="top-events-head"><span>'+title+'</span>'+(expanded?'<button type="button" class="top-events-close" aria-label="Fermer la pile" title="Fermer la pile">×</button>':'')+'</div>'+
     (items.length?'<div class="top-events-stack '+(expanded?'expanded':'')+'" role="button" tabindex="0" aria-label="'+(expanded?'Réduire':'Déplier')+' les événements populaires">'+items.map(function(e,i){var n=(socialOf(e.id)||{saved:0}).saved;return '<div class="top-event-card" data-event-id="'+esc(e.id)+'"><span class="rank">'+(i+1)+'</span><span class="info"><b>'+esc(e.title)+'</b><small>'+esc(whenTxt(e))+'</small></span>'+(n?'<span class="likes">♥ '+n+'</span>':'')+'</div>'}).join('')+'</div>':'<p class="top-event-card">'+esc(t('none'))+'</p>');
 }
-function renderHomePersonalization(){
-  var box=$('#homePersonalization');if(!box)return;
-  var u=P.user||{},name=(u.name||'').trim(),hello=L==='nl'?'Welkom':L==='en'?'Welcome':'Bienvenue',fallback=L==='nl'?'Personaliseer':L==='en'?'Personalize':'Personnaliser';
-  var avatar=u.photo?'<img src="'+esc(u.photo)+'" alt="">':esc(u.mapEmoji||((name.charAt(0)||'🙂').toUpperCase()));
-  var label=name?hello+', '+name:hello+' sur BXL Events';
-  var themeLabel=P.theme==='light'?(L==='nl'?'Donker thema':L==='en'?'Dark theme':'Mode sombre'):(L==='nl'?'Licht thema':L==='en'?'Light theme':'Mode clair');
-  var isOpen=box.classList.contains('is-open');
-  box.innerHTML='<button type="button" class="home-personalization-toggle" data-act="toggleHomePersonalization" aria-expanded="'+String(isOpen)+'" aria-label="'+esc(fallback)+'" title="'+esc(fallback)+'">⚙️</button>'+ 
-    '<div class="home-personalization-actions"><button type="button" class="home-greeting" data-act="tab:profile" aria-label="'+esc(fallback)+' — '+esc(name||'profil')+'"><span class="home-greeting-avatar">'+avatar+'</span><span class="home-greeting-copy"><b>'+esc(label)+'</b><small>'+esc(fallback)+' · profil et préférences</small></span></button>'+
-    '<div class="home-quick-actions"><button type="button" class="home-quick" data-act="openUserMessages" aria-label="Échanges avec l’administrateur" title="Échanges avec l’administrateur">'+ic('message')+'</button><button type="button" class="home-quick" data-act="openHomeChallenges" aria-label="Défis et récompenses" title="Défis et récompenses">'+ic('lock')+'</button><button type="button" class="home-quick" data-act="openMyPublications" aria-label="Mes publications" title="Mes publications">'+ic('pin')+'</button><button type="button" class="home-quick" data-act="quickTheme" aria-label="'+esc(themeLabel)+'" title="'+esc(themeLabel)+'">'+(P.theme==='light'?'🌙':'☀️')+'</button></div></div>';
-}
 function renderOverlay(){
-  renderHomePersonalization();
   $('#sbox').innerHTML=ic('search')+'<input id="q" type="search" placeholder="'+esc(t('search'))+'" value="'+esc(S.q)+'" aria-label="'+esc(t('search'))+'" data-bind="q">';
   $('#filterBtn').innerHTML=ic('sliders')+'<span class="dot" id="fdot" hidden></span>';
   $('#filterBtn').setAttribute('aria-label',t('filters'));
@@ -1592,7 +1551,7 @@ function saveProfilePhoto(file){
   if(!/^image\/(jpeg|png)$/i.test(file.type)){toast('Choisis une image JPG ou PNG.');return}
   if(file.size>8*1024*1024){toast('Image trop volumineuse (8 Mo maximum).');return}
   var fr=new FileReader();fr.onerror=function(){toast('Impossible de lire cette image.')};
-  fr.onload=function(){var im=new Image();im.onerror=function(){toast('Image invalide.')};im.onload=function(){var max=512,r=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);P.user.photo=c.toDataURL(file.type==='image/png'?'image/png':'image/jpeg',.88);persist();renderProfile();renderNav();renderHomePersonalization();toast('Photo de profil mise à jour.');};im.src=fr.result};fr.readAsDataURL(file);
+  fr.onload=function(){var im=new Image();im.onerror=function(){toast('Image invalide.')};im.onload=function(){var max=512,r=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);P.user.photo=c.toDataURL(file.type==='image/png'?'image/png':'image/jpeg',.88);persist();renderProfile();renderNav();toast('Photo de profil mise à jour.');};im.src=fr.result};fr.readAsDataURL(file);
 }
 function renderProfile(){
   var u=P.user,n=Math.min(3,manualDates()),name=u.name||t('p_you');
@@ -1614,7 +1573,7 @@ function renderProfile(){
    '<div class="field"><label for="socialX">X</label><input class="in" id="socialX" data-social="x" value="'+esc((u.socials||{}).x||'')+'" placeholder="@pseudo ou lien du profil"></div>'+ 
    '<div class="field"><label for="socialWebsite">Site web</label><input class="in" id="socialWebsite" data-social="website" value="'+esc((u.socials||{}).website||'')+'" placeholder="https://…"></div></div><p class="mut" style="font-size:11px;margin-top:10px">Les liens affichent tes réseaux sur ton profil. La connexion sécurisée via OAuth nécessite une configuration serveur propre à chaque plateforme.</p></div>'+ 
    '<div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div><h2 style="margin-bottom:4px">Défis & récompenses</h2><p class="mut" style="font-size:12px">'+(P.challenges.xp||0)+' XP · '+CHALLENGES.filter(challengeIsDone).length+' défi(s) validé(s)</p></div><button class="btn sm" data-act="openChallenges">Voir les défis '+ic('arrow')+'</button></div>'+
-   '<div class="card" id="myPublicationsCard"><h2>'+esc(t('p_mine'))+'</h2>'+
+   '<div class="card"><h2>'+esc(t('p_mine'))+'</h2>'+
    (mine.length?mine.map(function(e){
       return '<div class="mini" data-act="'+(isVisible(e)?'open:'+e.id:'noop')+'" style="'+(isVisible(e)?'cursor:pointer':'')+'"><img src="'+imgOf(e)+'" alt=""><div class="t"><b>'+esc(e.title)+'</b><span>'+esc(whenTxt(e))+'</span>'+(e.status==='rejected'&&e.reason?'<br><span>'+esc(t('reason'))+' : '+esc(e.reason)+'</span>':'')+'</div>'+'<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end">'+statusPill(e)+'<button class="btn ghost sm" data-act="editEvent:'+e.id+'">'+esc(t('au_edit'))+'</button><button class="btn danger sm" data-act="deleteEvent:'+e.id+'">Supprimer</button></div></div>';
     }).join(''):'<p class="mut">'+esc(t('p_mine_empty'))+'</p>')+'</div>'+
@@ -1643,7 +1602,7 @@ function userMessengerHTML(){
   var uid=CU.uid,c=CONVERSATIONS[uid]||{},msgs=chatMessages(uid),archived=!!c.archived;
   if(S.tab==='profile')markConversationRead(uid,'readByUser','admin');
   var rows=msgs.length?msgs.map(function(m){var mine=m.senderRole==='user';return '<div class="modrow" style="display:block;margin:8px 0"><div class="mut" style="font-size:10px">'+(mine?esc(myName()):'Administrateur')+' · '+esc(chatDate(m.sentAt))+'</div><div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px">'+esc(m.text||'')+'</div></div>'}).join(''):'<p class="mut" style="font-size:12px">Aucun message pour le moment. Écris-nous si tu as une question.</p>';
-  return '<div class="card" id="userMessengerCard"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2>Contacter l’administrateur</h2>'+(conversationUnreadCount(uid,false)?'<span class="pill">Nouvelle réponse</span>':'')+'</div><p class="mut" style="font-size:12px;margin:5px 0 10px">Échange directement avec l’équipe Bxl-Event. Seuls toi et l’administrateur pouvez lire cette conversation.</p>'+rows+(archived?'<p class="mut">Cette conversation est archivée. Contacte l’administrateur si tu souhaites la reprendre.</p>':'<div class="field" style="margin-top:12px"><label for="userChatText">Ton message</label><textarea class="in" id="userChatText" rows="3" maxlength="2000" placeholder="Écris ton message…"></textarea></div><button class="btn sm" style="margin-top:8px" data-act="sendUserMessage">Envoyer le message</button>')+'</div>';
+  return '<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2>Contacter l’administrateur</h2>'+(conversationUnreadCount(uid,false)?'<span class="pill">Nouvelle réponse</span>':'')+'</div><p class="mut" style="font-size:12px;margin:5px 0 10px">Échange directement avec l’équipe Bxl-Event. Seuls toi et l’administrateur pouvez lire cette conversation.</p>'+rows+(archived?'<p class="mut">Cette conversation est archivée. Contacte l’administrateur si tu souhaites la reprendre.</p>':'<div class="field" style="margin-top:12px"><label for="userChatText">Ton message</label><textarea class="in" id="userChatText" rows="3" maxlength="2000" placeholder="Écris ton message…"></textarea></div><button class="btn sm" style="margin-top:8px" data-act="sendUserMessage">Envoyer le message</button>')+'</div>';
 }
 function adminMessengerHTML(){
   var all=CONVERSATIONS||{},uids=Object.keys(all).filter(function(uid){return all[uid]&&all[uid].messages&&Object.keys(all[uid].messages).length}).sort(function(a,b){var am=chatMessages(a),bm=chatMessages(b);return String((bm[bm.length-1]||{}).sentAt||'').localeCompare(String((am[am.length-1]||{}).sentAt||''))});
@@ -1730,11 +1689,6 @@ function celebrateParticipation(){
 /* ---------- actions ---------- */
 var ACT={
  tab:function(a){go(a)},
- toggleHomePersonalization:function(a,el){var box=$('#homePersonalization');if(!box)return;var open=box.classList.toggle('is-open');el.setAttribute('aria-expanded',String(open));},
- quickTheme:function(){P.theme=P.theme==='light'?'dark':'light';STYLE=P.theme==='light'?STYLE_LIGHT:STYLE_DARK;document.documentElement.setAttribute('data-theme',P.theme);persist();if(map)map.setTheme(P.theme);renderHomePersonalization();if(S.tab==='profile')renderProfile();toast(P.theme==='light'?'Mode clair activé':'Mode sombre activé')},
- openHomeChallenges:function(){go('profile');ACT.openChallenges()},
- openUserMessages:function(){go('profile');var el=$('#userMessengerCard');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});else toast('Connecte-toi pour échanger avec l’administrateur.')},
- openMyPublications:function(){go('profile');var el=$('#myPublicationsCard');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},
  openChallenges:function(){challengesInProfile=true;$('#v-profile').hidden=true;$('#v-challenges').hidden=false;renderChallenges();$('#v-challenges').scrollTop=0;},
  backProfile:function(){challengesInProfile=false;$('#v-challenges').hidden=true;$('#v-profile').hidden=false;$('#v-profile').scrollTop=0;},
  toggleHeat:function(){S.heatOn=!S.heatOn;map.setHeat(S.heatOn);var b=document.querySelector('[data-act="toggleHeat"]');if(b)b.setAttribute('aria-pressed',String(S.heatOn));toast(S.heatOn?'Carte thermique activée':'Carte thermique désactivée')},
@@ -1897,7 +1851,6 @@ document.addEventListener('input',function(ev){
   if(b==='q'){S.q=x.value;$$('[data-bind="q"]').forEach(function(o){if(o!==x)o.value=x.value});refresh()}
   if(b==='addr')renderSugg(x.value);
   if(b==='profileDescription'){P.user.description=x.value;persist();renderNav()}
-   if(b==='uname'){P.user.name=x.value.trim();persist();renderNav();renderHomePersonalization()}
   if(x.dataset&&x.dataset.social){P.user.socials=P.user.socials||{};P.user.socials[x.dataset.social]=x.value.trim();persist();renderNav()}
   if(b==='radius'){S.near.radius=+x.value;var r=$('#radv');if(r)r.textContent=x.value+' km';refresh()}
   if(b==='wheelRadius'){S.wheelRadius=+x.value;var wr=$('#wheelRadiusValue');if(wr)wr.textContent=x.value+' km';S.surprisePicks=[];var wc=$('#wheelCandidateCount');if(wc){var n=wheelCandidates().length;wc.textContent=n+' activité'+(n>1?'s':'')+' disponible'+(n>1?'s':'')+' dans ce périmètre'}}
@@ -1917,10 +1870,10 @@ document.addEventListener('change',function(ev){
   if(b==='quartier'&&x.value!==''){var p=LM[+x.value];setNearPos(p[1],p[2]);map.fly(p[1],p[2],2.2);$('#modal').innerHTML=modalHTML();updateModalCount()}
   if(b==='free'){S.draft.free=x.checked;$('#amountbox').hidden=x.checked}
   if(b==='uname'){P.user.name=x.value.trim();persist();renderNav()}
-  if(b==='mapEmoji'){P.user.mapEmoji=x.value;persist();if(map)map.setPos(S.near.pos,S.near.on&&S.near.pos?S.near.radius:null);var pv=$('#mapMarkerPreview');if(pv)pv.textContent=x.value;renderHomePersonalization()}
+  if(b==='mapEmoji'){P.user.mapEmoji=x.value;persist();if(map)map.setPos(S.near.pos,S.near.on&&S.near.pos?S.near.radius:null);var pv=$('#mapMarkerPreview');if(pv)pv.textContent=x.value}
   if(b==='mapColor'){P.user.mapColor=x.value;persist();if(map)map.setPos(S.near.pos,S.near.on&&S.near.pos?S.near.radius:null);var pv=$('#mapMarkerPreview');if(pv)pv.style.setProperty('--me-color',x.value)}
   if(b==='lang')setLang(x.value);
-  if(b==='theme'){P.theme=x.checked?'light':'dark';STYLE=P.theme==='light'?STYLE_LIGHT:STYLE_DARK;document.documentElement.setAttribute('data-theme',P.theme);persist();if(map)map.setTheme(P.theme);renderHomePersonalization();renderProfile();toast(P.theme==='light'?'Mode clair activé':'Mode sombre activé')}
+  if(b==='theme'){P.theme=x.checked?'light':'dark';document.documentElement.setAttribute('data-theme',P.theme);persist();if(map)map.setTheme(P.theme);renderProfile();toast(P.theme==='light'?'Mode clair activé':'Mode sombre activé')}
   if(b==='mod'){P.mod=x.checked;persist();renderProfile()}
 });
 document.addEventListener('submit',function(ev){if(ev.target.id==='cform'){ev.preventDefault();submitEvent()}if(ev.target.id==='outingForm'){ev.preventDefault();createOuting()}if(ev.target.id==='groupForm'){ev.preventDefault();createGroup()}if(ev.target.id==='authForm'){ev.preventDefault();submitAuth()}});
