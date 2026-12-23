@@ -814,7 +814,7 @@ try{
   }
 }catch(e){CLOUD=false}
 var SHOW_DEMO=!CLOUD||window.BXL_SHOW_DEMO_EVENTS===true;
-var CU=null,ISADMIN=false,EV={},VER={},REV={},NAMES={},FAVS={},PART={},GRP={},OUT={},GM={},OM={},ADMIN_NOTIFS={},CONVERSATIONS={},PRIV=[];
+var CU=null,ISADMIN=false,EV={},VER={},REV={},NAMES={},FAVS={},PART={},GRP={},OUT={},GM={},OM={},PRIV=[];
 var EVSRC={pub:{},mine:{},all:{}},PRIVEV=[];
 var hydrated=false,lastPhoto='',cloudTimer=null,rcTimer=null,errShown=false;
 var KEY='bxl-events-v1';
@@ -903,7 +903,7 @@ function persistEvent(e){if(CLOUD&&e.ownerUid){cloudPersistEvent(e);return}
 function logAct(title,act,note){if(CLOUD){if(ISADMIN)FBD.ref('modLog').push({at:new Date().toISOString(),title:String(title||'').slice(0,120),act:act,note:note||''}).catch(function(){});return}P.log.unshift({at:new Date().toISOString(),title:title,act:act,note:note||''});P.log=P.log.slice(0,30)}
 
 /* ---------- state ---------- */
-var S={tab:'map',cat:{},q:'',when:'all',price:'all',sort:'date',near:{on:false,radius:3,pos:null},locationOn:false,geoWatchId:null,sel:null,placing:false,modal:false,locationPrompt:false,reportFor:null,rejectFor:null,draft:null,wheelRadius:5,wheelPick:null,surprisePicks:[],surpriseAnimating:false,surprisePreview:null,surpriseTimer:null,surpriseConfetti:false,heatOn:false,routeIds:[],chatUid:null};
+var S={tab:'map',cat:{},q:'',when:'all',price:'all',sort:'date',near:{on:false,radius:3,pos:null},locationOn:false,geoWatchId:null,sel:null,placing:false,modal:false,locationPrompt:false,reportFor:null,rejectFor:null,draft:null,wheelRadius:5,wheelPick:null,surprisePicks:[],surpriseAnimating:false,surprisePreview:null,surpriseTimer:null,surpriseConfetti:false,heatOn:false,routeIds:[]};
 function newDraft(){return {cat:'music',title:'',desc:'',addr:'',lat:null,lng:null,date:dayOff(1),endDate:dayOff(1),span:0,start:'20:00',end:'23:00',free:true,amount:'',img:null,ig:'',web:'',tix:'',fb:'',errs:{}}}
 S.draft=newDraft();
 
@@ -990,8 +990,7 @@ var TABS=[['map','Carte'],['explore','Explorer'],['create','Créer'],['saved','F
 var challengesInProfile=false;
 function profileNeedsSetup(){var u=P.user||{},socials=u.socials||{};return !(String(u.name||'').trim()&&u.photo&&String(u.description||'').trim()&&Object.keys(socials).some(function(k){return String(socials[k]||'').trim()}));}
 function pendingOutingInvitations(){return (P.outingInvitations||[]).filter(function(i){return i&&i.status!=='accepted'&&i.status!=='declined'&&i.status!=='dismissed'});}
-function conversationUnreadCount(uid,forAdmin){var n=0,all=CONVERSATIONS||{};Object.keys(all).forEach(function(owner){if(uid&&owner!==uid)return;var msgs=(all[owner]&&all[owner].messages)||{};Object.keys(msgs).forEach(function(id){var m=msgs[id]||{};if(forAdmin?(m.senderRole==='user'&&!m.readByAdmin):(m.senderRole==='admin'&&!m.readByUser))n++})});return n}
-function navNotice(tab){if(tab==='profile'&&ISADMIN){var unread=Object.keys(ADMIN_NOTIFS||{}).filter(function(k){return !ADMIN_NOTIFS[k].readAt}).length+conversationUnreadCount(null,true);if(unread)return '<i class="nav-notice" aria-label="'+unread+' notification(s) et message(s) à consulter">'+(unread>9?'9+':unread)+'</i>';}if(tab==='profile'&&CU&&!ISADMIN){var msgUnread=conversationUnreadCount(CU.uid,false);if(msgUnread)return '<i class="nav-notice" aria-label="'+msgUnread+' nouvelle(s) réponse(s)">'+(msgUnread>9?'9+':msgUnread)+'</i>';}if(tab==='profile'&&profileNeedsSetup())return '<i class="nav-notice" aria-label="Profil à compléter">!</i>';if(tab==='outings'){var n=pendingOutingInvitations().length;return n?'<i class="nav-notice" aria-label="'+n+' invitation(s) en attente">'+(n>9?'9+':n)+'</i>':'';}if(tab==='surprise'&&P.surpriseNoticePending)return '<i class="nav-notice dot-only" aria-label="Nouvelle surprise"></i>';return ''; }
+function navNotice(tab){if(tab==='profile'&&profileNeedsSetup())return '<i class="nav-notice" aria-label="Profil à compléter">!</i>';if(tab==='outings'){var n=pendingOutingInvitations().length;return n?'<i class="nav-notice" aria-label="'+n+' invitation(s) en attente">'+(n>9?'9+':n)+'</i>':'';}if(tab==='surprise'&&P.surpriseNoticePending)return '<i class="nav-notice dot-only" aria-label="Nouvelle surprise"></i>';return ''; }
 function renderNav(){
   $('#nav').innerHTML=TABS.map(function(x){return '<button data-act="tab:'+x[0]+'" aria-current="'+(S.tab===x[0]?'page':'false')+'">'+ic(x[0])+'<span class="nav-label">'+x[1]+navNotice(x[0])+'</span></button>'}).join('');
 }
@@ -1042,7 +1041,7 @@ function go(tab){if(tab!=='create'&&S.editId){S.editId=null;S.draft=newDraft()}
   S.tab=tab;S.placing=false;$('#hint').hidden=true;closeSheet();
   ['map','explore','create','saved','profile','surprise','challenges','outings'].forEach(function(v){$('#v-'+v).hidden=v!==tab});
   renderNav();
-  if(tab==='map'){map.refresh();if(S.routeIds.length){var rr=S.routeIds.map(byId).filter(Boolean);if(rr.length){var st=S.near.pos||{lat:50.8467,lng:4.3525},cc=[[st.lng,st.lat]].concat(rr.map(function(e){return [e.lng,e.lat]}));map.setRoute(cc);map.fitRoute(cc)}}}
+  if(tab==='map'){map.refresh();if(ROUTE_RESULT&&ROUTE_RESULT.coordinates&&ROUTE_RESULT.coordinates.length){map.setRoute(ROUTE_RESULT.coordinates);map.fitRoute(ROUTE_RESULT.coordinates)}else if(!S.routeIds.length){map.setRoute([])}}
   if(tab==='explore')renderExplore();
   if(tab==='create')renderCreate();
   if(tab==='saved')renderSaved();
@@ -1053,9 +1052,58 @@ function go(tab){if(tab!=='create'&&S.editId){S.editId=null;S.draft=newDraft()}
   var v=$('#v-'+tab);if(v&&v.scrollTo)v.scrollTop=0;
 }
 
-function routeSummaryHTML(){var ids=S.routeIds.filter(function(id){return !!byId(id)});if(!ids.length)return '<p class="mut" style="font-size:12px">Aucun événement sélectionné.</p>';return '<ol style="padding-left:20px;margin:8px 0;font-size:12px">'+ids.map(function(id){var e=byId(id);return '<li>'+esc(e.title)+' · '+esc(e.addr)+'</li>'}).join('')+'</ol>'}
-function toggleRoute(id){var i=S.routeIds.indexOf(id);if(i>=0)S.routeIds.splice(i,1);else if(S.routeIds.length<8)S.routeIds.push(id);else toast('Maximum 8 étapes.');if(S.tab==='explore')renderExploreList();var r=$('#routeSummary');if(r)r.innerHTML=routeSummaryHTML()}
-function buildRoute(){var left=S.routeIds.map(byId).filter(Boolean);if(left.length<2){toast('Ajoute au moins deux événements.');return}var start=S.near.pos||{lat:50.8467,lng:4.3525},ordered=[];while(left.length){left.sort(function(a,b){return km(start,a)-km(start,b)});var next=left.shift();ordered.push({event:next,distance:km(start,next)});start=next}var events=ordered.map(function(x){return x.event});S.routeIds=events.map(function(e){return e.id});var total=ordered.reduce(function(n,x){return n+x.distance},0),startPoint=S.near.pos||{lat:50.8467,lng:4.3525},coords=[[startPoint.lng,startPoint.lat]].concat(events.map(function(e){return [e.lng,e.lat]}));if(map){map.setRoute(coords);if(S.tab==='map')map.fitRoute(coords)}var origin=startPoint.lat+','+startPoint.lng,destination=events[events.length-1].lat+','+events[events.length-1].lng,waypoints=events.slice(0,-1).map(function(e){return e.lat+','+e.lng}),url='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(origin)+'&destination='+encodeURIComponent(destination)+'&travelmode=walking'+(waypoints.length?'&waypoints='+encodeURIComponent(waypoints.join('|')):'');var r=$('#routeSummary');if(r)r.innerHTML=routeSummaryHTML()+'<div style="font-size:12px;margin:8px 0"><b>Distance estimée : '+total.toFixed(1)+' km</b><ol style="padding-left:20px;margin:8px 0">'+ordered.map(function(x,i){return '<li>'+esc(x.event.title)+' · '+x.distance.toFixed(1)+' km depuis '+(i?'l’étape précédente':'le départ')+'</li>'}).join('')+'</ol></div><a class="btn sm" href="'+url+'" target="_blank" rel="noopener noreferrer">Ouvrir les trajets dans Google Maps</a>';toast('Itinéraire optimisé : '+events.length+' étapes.')}
+var ROUTE_RESULT=null,ROUTE_BUSY=false;
+function routeFormatTime(seconds){var mins=Math.max(1,Math.round((seconds||0)/60));if(mins<60)return mins+' min';var h=Math.floor(mins/60),m=mins%60;return h+' h'+(m?' '+m+' min':'')}
+function routeSummaryHTML(){
+ var ids=S.routeIds.filter(function(id){return !!byId(id)});
+ if(!ids.length)return '<p class="mut" style="font-size:12px">Aucun événement sélectionné.</p>';
+ var html='<ol style="padding-left:20px;margin:8px 0;font-size:12px">'+ids.map(function(id){var e=byId(id);return '<li>'+esc(e.title)+' · '+esc(e.addr)+'</li>'}).join('')+'</ol>';
+ if(ROUTE_RESULT&&ROUTE_RESULT.legs&&ROUTE_RESULT.legs.length){
+  html+='<div style="font-size:12px;margin:8px 0"><b>Parcours piéton : '+(ROUTE_RESULT.totalDistance/1000).toFixed(2)+' km · '+routeFormatTime(ROUTE_RESULT.totalDuration)+'</b><ol style="padding-left:20px;margin:8px 0">';
+  ROUTE_RESULT.legs.forEach(function(leg,i){html+='<li>'+esc(leg.label)+' : '+(leg.distance/1000).toFixed(2)+' km · '+routeFormatTime(leg.duration)+'</li>'});
+  html+='</ol><span class="mut" style="font-size:10px">Calcul piéton : <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© contributeurs OpenStreetMap</a> · <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener noreferrer">service de calcul</a>.</span></div>';
+ }
+ return html;
+}
+function toggleRoute(id){var i=S.routeIds.indexOf(id);if(i>=0)S.routeIds.splice(i,1);else if(S.routeIds.length<8)S.routeIds.push(id);else toast('Maximum 8 étapes.');ROUTE_RESULT=null;if(map)map.setRoute([]);if(S.tab==='explore')renderExploreList();var r=$('#routeSummary');if(r)r.innerHTML=routeSummaryHTML()}
+function fetchWalkingLeg(a,b){
+ var coords=a.lng+','+a.lat+';'+b.lng+','+b.lat;
+ var url='https://routing.openstreetmap.de/routed-foot/route/v1/driving/'+coords+'?overview=full&geometries=geojson&steps=false&alternatives=false';
+ return fetch(url,{method:'GET',mode:'cors',headers:{'Accept':'application/json'}}).then(function(res){if(!res.ok)throw new Error('Service piéton indisponible ('+res.status+').');return res.json()}).then(function(data){
+  if(data.code!=='Ok'||!data.routes||!data.routes[0]||!data.routes[0].geometry||!Array.isArray(data.routes[0].geometry.coordinates))throw new Error('Aucun chemin piéton trouvé pour un tronçon.');
+  var r=data.routes[0];return {distance:Number(r.distance)||0,duration:Number(r.duration)||0,coordinates:r.geometry.coordinates};
+ });
+}
+function buildRoute(){
+ if(ROUTE_BUSY)return;
+ var left=S.routeIds.map(byId).filter(Boolean);
+ if(left.length<2){toast('Ajoute au moins deux événements.');return}
+ ROUTE_BUSY=true;var button=$('[data-act="buildRoute"]');if(button){button.disabled=true;button.textContent='Calcul piéton en cours…'}
+ var start=S.near.pos||{lat:50.8467,lng:4.3525},current={lat:start.lat,lng:start.lng},ordered=[],legs=[],totalDistance=0,totalDuration=0;
+ function chooseNext(){
+  if(!left.length)return Promise.resolve();
+  /* Keep the existing nearest-stop ordering, but use actual pedestrian routing for every leg.
+     The public FOSSGIS demo service limits clients to one request per second. */
+  left.sort(function(a,b){return km(current,a)-km(current,b)});
+  var chosen=left.shift();
+  return fetchWalkingLeg(current,{lat:chosen.lat,lng:chosen.lng}).then(function(route){
+   ordered.push(chosen);
+   legs.push({label:chosen.title,distance:route.distance,duration:route.duration,coordinates:route.coordinates});
+   totalDistance+=route.distance;totalDuration+=route.duration;current={lat:chosen.lat,lng:chosen.lng};
+   return left.length?new Promise(function(resolve){setTimeout(resolve,1100)}).then(chooseNext):undefined;
+  });
+ }
+ chooseNext().then(function(){
+  var allCoords=[];legs.forEach(function(leg){leg.coordinates.forEach(function(c,i){if(!allCoords.length||i>0)allCoords.push(c)})});
+  if(allCoords.length<2)throw new Error('Le tracé piéton est incomplet.');
+  S.routeIds=ordered.map(function(e){return e.id});
+  ROUTE_RESULT={legs:legs,coordinates:allCoords,totalDistance:totalDistance,totalDuration:totalDuration};
+  if(map){map.setRoute(allCoords);if(S.tab==='map')map.fitRoute(allCoords)}
+  var startPoint=S.near.pos||{lat:50.8467,lng:4.3525},origin=startPoint.lat+','+startPoint.lng,destination=ordered[ordered.length-1].lat+','+ordered[ordered.length-1].lng,waypoints=ordered.slice(0,-1).map(function(e){return e.lat+','+e.lng}),url='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(origin)+'&destination='+encodeURIComponent(destination)+'&travelmode=walking'+(waypoints.length?'&waypoints='+encodeURIComponent(waypoints.join('|')):'');
+  var r=$('#routeSummary');if(r)r.innerHTML=routeSummaryHTML()+'<a class="btn sm" href="'+url+'" target="_blank" rel="noopener noreferrer">Ouvrir les trajets piétons dans Google Maps</a>';
+  toast('Itinéraire piéton calculé : '+ordered.length+' étapes.');
+ }).catch(function(err){ROUTE_RESULT=null;if(map)map.setRoute([]);toast(err&&err.message?err.message:'Impossible de calculer le parcours piéton. Réessaie dans un instant.');var r=$('#routeSummary');if(r)r.innerHTML=routeSummaryHTML()+'<p class="mut" style="font-size:11px">Le tracé n’a pas été remplacé par une ligne droite : aucun itinéraire piéton fiable n’a été obtenu.</p>'}).finally(function(){ROUTE_BUSY=false;var b=$('[data-act="buildRoute"]');if(b){b.disabled=false;b.textContent='Optimiser le trajet'}});
+}
 /* ---------- explore ---------- */
 function renderExplore(){
   $('#v-explore').innerHTML='<div class="page"><header><h1>Explore</h1><p>'+esc(t('p_demo'))+'</p></header>'+
@@ -1248,7 +1296,7 @@ function renderSheet(){
    '<div class="card" style="margin:0;padding:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>👥 Qui participe ?</b><span class="pill">'+(P.eventParticipants[e.id]||[]).length+' participant(s)</span></div><p class="mut" style="font-size:12px;margin:4px 0 9px">'+(P.participating.indexOf(e.id)>=0?'Tu as indiqué que tu participais.':'Indique ta présence à cet événement.')+'</p><div class="social-pills">'+((P.eventParticipants[e.id]||[]).length?(P.eventParticipants[e.id]||[]).map(function(n){return '<span class="social-pill">🙂 '+esc(n)+'</span>'}).join(''):'<span class="mut" style="font-size:11px">Pas encore de participant.</span>')+'</div><div class="actions"><button class="btn sm" data-act="participate:'+e.id+'">'+(P.participating.indexOf(e.id)>=0?'Ne plus participer':'Je participe')+'</button><button class="btn ghost sm" data-act="remind:'+e.id+'">'+(P.reminders.indexOf(e.id)>=0?'🔔 Rappel activé':'🔔 Me rappeler')+'</button></div><p class="mut" style="font-size:10px;margin-top:8px">Les participants affichés sont enregistrés sur cet appareil. La synchronisation entre utilisateurs nécessitera un serveur.</p></div><div class="actions"><a class="btn" href="'+esc(dest)+'" target="_blank" rel="noopener noreferrer">'+ic('arrow')+esc(t('route'))+'</a>'+
    '<button class="btn ghost'+(sv?' on':'')+'" data-act="save:'+e.id+'">'+ic('saved')+esc(sv?t('saved_b'):t('save'))+'</button>'+
    '<button class="btn ghost" data-act="share">'+ic('copy')+esc(t('share'))+'</button>'+
-   '<button class="btn ghost" data-act="report">'+ic('flag')+esc(t('report'))+'</button>'+(isMine(e)?'<button class="btn ghost" data-act="editEvent:'+e.id+'">'+esc(t('au_edit'))+'</button><button class="btn danger" data-act="deleteEvent:'+e.id+'">Supprimer mon événement</button>':(CLOUD&&CU&&ISADMIN&&e.ownerUid?'<button class="btn danger" data-act="adminDeleteEvent:'+esc(e.id)+'">Supprimer l’événement</button>':''))+'</div>'+rep+
+   '<button class="btn ghost" data-act="report">'+ic('flag')+esc(t('report'))+'</button>'+(isMine(e)?'<button class="btn ghost" data-act="editEvent:'+e.id+'">'+esc(t('au_edit'))+'</button><button class="btn danger" data-act="deleteEvent:'+e.id+'">Supprimer mon événement</button>':'')+'</div>'+rep+
    '</div>';
 }
 
@@ -1556,7 +1604,7 @@ function saveProfilePhoto(file){
 function renderProfile(){
   var u=P.user,n=Math.min(3,manualDates()),name=u.name||t('p_you');
   var mine=myEvents().slice().sort(function(a,b){return b.id<a.id?-1:1});
-  var html='<div class="page"><header><h1>Profile</h1></header>'+authCardHTML()+(CLOUD&&CU&&!ISADMIN?userMessengerHTML():'')+(profileNeedsSetup()?'<div class="card" style="border:1px solid rgba(229,57,69,.35);background:rgba(229,57,69,.045)"><b>Ton profil mérite quelques détails ✨</b><p class="mut" style="font-size:12px;margin-top:5px">Ajoute ton nom, une photo, une courte description et au moins un réseau social pour que la communauté puisse mieux te découvrir.</p></div>':'')+
+  var html='<div class="page"><header><h1>Profile</h1></header>'+authCardHTML()+(profileNeedsSetup()?'<div class="card" style="border:1px solid rgba(229,57,69,.35);background:rgba(229,57,69,.045)"><b>Ton profil mérite quelques détails ✨</b><p class="mut" style="font-size:12px;margin-top:5px">Ajoute ton nom, une photo, une courte description et au moins un réseau social pour que la communauté puisse mieux te découvrir.</p></div>':'')+
    '<div class="card"><div class="ident"><div class="avatar'+(u.verified?' v':'')+'">'+(u.photo?'<img src="'+u.photo+'" alt="Photo de profil">':esc(name.charAt(0).toUpperCase()))+'</div><div style="min-width:0"><b style="font-size:17px;overflow-wrap:anywhere">'+esc(name)+'</b> '+(u.verified?vbadge():'')+
    '<p class="mut">'+esc(u.verified?t('p_ver'):t('p_std'))+'</p><p class="mut" style="font-size:11px;margin-top:4px">'+(L==='en'?'Member since ':L==='nl'?'Lid sinds ':'Membre depuis ')+esc(profileDate(u.createdAt))+'</p></div></div>'+
    (u.description?'<p style="margin-top:12px;white-space:pre-wrap">'+esc(u.description)+'</p>':'')+
@@ -1595,49 +1643,11 @@ function renderProfile(){
   $('#v-profile').innerHTML=html;
   $('#p_lang').value=L;
 }
-function chatMessages(uid){var c=CONVERSATIONS[uid]||{};var m=c.messages||{};return Object.keys(m).map(function(id){var x=m[id]||{};x.id=id;return x}).sort(function(a,b){return String(a.sentAt||'').localeCompare(String(b.sentAt||''))})}
-function chatDate(iso){try{return new Date(iso).toLocaleString(LOC[L],{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return String(iso||'')}}
-function markConversationRead(uid,field,fromRole){if(!CLOUD||!CU||!uid)return;var msgs=chatMessages(uid),updates={};msgs.forEach(function(m){if(m.senderRole===fromRole&&!m[field])updates['conversations/'+uid+'/messages/'+m.id+'/'+field]=true});if(Object.keys(updates).length)FBD.ref().update(updates).catch(function(err){toast(permMsg(err))})}
-function userMessengerHTML(){
-  var uid=CU.uid,c=CONVERSATIONS[uid]||{},msgs=chatMessages(uid),archived=!!c.archived;
-  if(S.tab==='profile')markConversationRead(uid,'readByUser','admin');
-  var rows=msgs.length?msgs.map(function(m){var mine=m.senderRole==='user';return '<div class="modrow" style="display:block;margin:8px 0"><div class="mut" style="font-size:10px">'+(mine?esc(myName()):'Administrateur')+' · '+esc(chatDate(m.sentAt))+'</div><div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px">'+esc(m.text||'')+'</div></div>'}).join(''):'<p class="mut" style="font-size:12px">Aucun message pour le moment. Écris-nous si tu as une question.</p>';
-  return '<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2>Contacter l’administrateur</h2>'+(conversationUnreadCount(uid,false)?'<span class="pill">Nouvelle réponse</span>':'')+'</div><p class="mut" style="font-size:12px;margin:5px 0 10px">Échange directement avec l’équipe Bxl-Event. Seuls toi et l’administrateur pouvez lire cette conversation.</p>'+rows+(archived?'<p class="mut">Cette conversation est archivée. Contacte l’administrateur si tu souhaites la reprendre.</p>':'<div class="field" style="margin-top:12px"><label for="userChatText">Ton message</label><textarea class="in" id="userChatText" rows="3" maxlength="2000" placeholder="Écris ton message…"></textarea></div><button class="btn sm" style="margin-top:8px" data-act="sendUserMessage">Envoyer le message</button>')+'</div>';
-}
-function adminMessengerHTML(){
-  var all=CONVERSATIONS||{},uids=Object.keys(all).filter(function(uid){return all[uid]&&all[uid].messages&&Object.keys(all[uid].messages).length}).sort(function(a,b){var am=chatMessages(a),bm=chatMessages(b);return String((bm[bm.length-1]||{}).sentAt||'').localeCompare(String((am[am.length-1]||{}).sentAt||''))});
-  var unread=conversationUnreadCount(null,true);
-  var out='<div class="eyebrow" style="margin:20px 0 4px">Messages reçus · '+uids.length+' conversation(s) · '+unread+' nouveau(x)</div>';
-  if(!uids.length)return out+'<p class="mut">Aucun message reçu pour le moment.</p>';
-  out+=uids.map(function(uid){var ms=chatMessages(uid),last=ms[ms.length-1]||{},n=ms.filter(function(m){return m.senderRole==='user'&&!m.readByAdmin}).length,arch=!!(all[uid]&&all[uid].archived);return '<div class="modrow"><div style="min-width:0;flex:1"><b>'+esc(NAMES[uid]||'Utilisateur')+'</b><br><span class="mut">'+esc((last.text||'').slice(0,100))+'</span><br><span class="mut">'+esc(chatDate(last.sentAt))+(n?' · '+n+' nouveau(x)':'')+(arch?' · Archivée':'')+'</span></div><div class="btns"><button class="btn sm" data-act="openAdminConversation:'+esc(uid)+'">'+(S.chatUid===uid?'Ouverte':'Ouvrir')+'</button></div></div>'}).join('');
-  if(S.chatUid&&all[S.chatUid]){
-    var uid=S.chatUid,ms=chatMessages(uid),arch=!!all[uid].archived;
-    markConversationRead(uid,'readByAdmin','user');
-    out+='<div class="card" style="margin-top:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><h3>Conversation avec '+esc(NAMES[uid]||'Utilisateur')+'</h3><p class="mut" style="font-size:11px">'+(arch?'Conversation archivée':'Conversation active')+'</p></div><button class="btn ghost sm" data-act="toggleArchiveConversation:'+esc(uid)+'">'+(arch?'Désarchiver':'Archiver')+'</button></div>';
-    out+=(ms.length?ms.map(function(m){return '<div class="modrow" style="display:block;margin:8px 0"><div class="mut" style="font-size:10px">'+(m.senderRole==='admin'?'Administrateur':esc(NAMES[uid]||'Utilisateur'))+' · '+esc(chatDate(m.sentAt))+'</div><div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px">'+esc(m.text||'')+'</div></div>'}).join(''):'<p class="mut">Aucun message.</p>');
-    out+=arch?'<p class="mut">Désarchive la conversation pour répondre.</p>':'<div class="field" style="margin-top:12px"><label for="adminChatText">Ta réponse</label><textarea class="in" id="adminChatText" rows="3" maxlength="2000" placeholder="Écris ta réponse…"></textarea></div><button class="btn sm" style="margin-top:8px" data-act="sendAdminReply:'+esc(uid)+'">Envoyer la réponse</button>';
-    out+='</div>';
-  }
-  return out;
-}
-function sendConversationMessage(uid,role,text){
-  if(!CLOUD||!CU||!uid||(!ISADMIN&&uid!==CU.uid)||(role==='admin'&&!ISADMIN)||(role==='user'&&(ISADMIN||uid!==CU.uid))){toast('Action non autorisée.');return}
-  text=String(text||'').trim();if(!text){toast('Écris un message avant de l’envoyer.');return}if(text.length>2000){toast('Le message est trop long (2 000 caractères maximum).');return}
-  var now=new Date().toISOString(),message={senderUid:CU.uid,senderRole:role,text:text,sentAt:now,readByAdmin:role==='admin',readByUser:role==='user'};
-  FBD.ref('conversations/'+uid+'/messages').push().set(message).then(function(){
-    if(role==='user'){var el=document.getElementById('userChatText');if(el)el.value='';}
-    else{var el2=document.getElementById('adminChatText');if(el2)el2.value='';}
-    toast(role==='admin'?'Réponse envoyée.':'Message envoyé à l’administrateur.');
-  }).catch(function(err){toast(permMsg(err))});
-}
 function modHTML(){
   var u=P.user,pend=allEvents().filter(function(e){return e.status==='pending'});
-  var adminEvents=CLOUD&&CU&&ISADMIN?cloudList().filter(function(e){return !!e.ownerUid}).sort(function(a,b){return String(a.date||'').localeCompare(String(b.date||''))}):[];
   var open=P.reports.filter(function(r){return r.status==='open'});
   var h='<div class="card"><h2>'+esc(t('m_title'))+'</h2>'+
    (CLOUD?'':'<div class="modrow"><b>'+esc(t('m_acct',{n:u.name||t('p_you')}))+'</b><div class="btns">'+(u.verified?'<button class="btn danger sm" data-act="revoke">'+esc(t('m_revoke'))+'</button>':'<button class="btn sm" data-act="verify">'+esc(t('m_verify'))+'</button>')+'</div></div>')+
-   (CLOUD&&ISADMIN?'<div class="eyebrow" style="margin:14px 0 4px">Notifications · '+Object.keys(ADMIN_NOTIFS||{}).filter(function(k){return !ADMIN_NOTIFS[k].readAt}).length+' nouvelle(s)</div>'+(Object.keys(ADMIN_NOTIFS||{}).length?Object.keys(ADMIN_NOTIFS).map(function(id){var n=ADMIN_NOTIFS[id];return '<div class="modrow"><div style="min-width:0"><b>'+esc(n.title||'Nouvelle demande')+'</b><br><span class="mut">'+esc(n.date||'')+' · '+esc(n.requesterName||'Utilisateur')+'</span><br><span class="mut">'+(n.readAt?'Consultée':'Nouvelle demande à examiner')+'</span></div><div class="btns"><button class="btn sm" data-act="openAdminNotification:'+esc(id)+'">'+(n.readAt?'Ouvrir':'Consulter')+'</button></div></div>'}).join(''):'<p class="mut">Aucune notification.</p>'):'')+
-   (CLOUD&&ISADMIN?adminMessengerHTML():'')+
    '<div class="eyebrow" style="margin:14px 0 4px">'+esc(t('m_queue'))+' · '+pend.length+'</div>'+
    (pend.length?pend.map(function(e){
      var rj=S.rejectFor===e.id;
@@ -1645,10 +1655,6 @@ function modHTML(){
       (rj?'<input class="in" id="rjr" placeholder="'+esc(t('m_reason'))+'" aria-label="'+esc(t('m_reason'))+'" maxlength="140"><div class="btns"><button class="btn danger sm" data-act="confirmReject:'+e.id+'">'+esc(t('m_confirm'))+'</button></div>':
       '<div class="btns"><button class="btn sm" data-act="approve:'+e.id+'">'+esc(t('m_ok'))+'</button><button class="btn ghost sm" data-act="reject:'+e.id+'">'+esc(t('m_no'))+'</button><button class="btn ghost sm" data-act="open:'+e.id+'">'+ic('search')+'</button>'+orgVerifyBtn(e)+'</div>')+'</div>';
    }).join(''):'<p class="mut">'+esc(t('m_queue_empty'))+'</p>')+
-   (CLOUD&&CU&&ISADMIN?'<div class="eyebrow" style="margin:18px 0 4px">Tous les événements · '+adminEvents.length+'</div>'+
-    (adminEvents.length?adminEvents.map(function(e){
-      return '<div class="modrow"><div style="min-width:0"><b style="overflow-wrap:anywhere">'+esc(e.title)+'</b><br><span class="mut">'+esc(orgOf(e).name)+' · '+esc(whenTxt(e))+' · '+esc(e.status||'')+'</span></div><div class="btns"><button class="btn ghost sm" data-act="open:'+esc(e.id)+'">Voir</button><button class="btn danger sm" data-act="adminDeleteEvent:'+esc(e.id)+'">Supprimer l’événement</button></div></div>';
-    }).join(''):'<p class="mut">Aucun événement.</p>'):'')+
    '<div class="eyebrow" style="margin:18px 0 4px">'+esc(t('m_reports'))+' · '+open.length+'</div>'+
    (open.length?open.map(function(r){var e=byId(r.eventId);return '<div class="modrow"><div><b>'+esc(e?e.title:'?')+'</b><br><span class="mut">'+esc(t(r.reason))+' · '+esc(fmtAt(r.at))+'</span></div><div class="btns"><button class="btn danger sm" data-act="hide:'+r.id+'">'+esc(t('m_hide'))+'</button><button class="btn ghost sm" data-act="ignore:'+r.id+'">'+esc(t('m_ign'))+'</button></div></div>'}).join(''):'<p class="mut">'+esc(t('m_reports_empty'))+'</p>')+
    '<div class="eyebrow" style="margin:18px 0 8px">'+esc(t('m_hist'))+'</div>'+
@@ -1692,7 +1698,7 @@ var ACT={
  openChallenges:function(){challengesInProfile=true;$('#v-profile').hidden=true;$('#v-challenges').hidden=false;renderChallenges();$('#v-challenges').scrollTop=0;},
  backProfile:function(){challengesInProfile=false;$('#v-challenges').hidden=true;$('#v-profile').hidden=false;$('#v-profile').scrollTop=0;},
  toggleHeat:function(){S.heatOn=!S.heatOn;map.setHeat(S.heatOn);var b=document.querySelector('[data-act="toggleHeat"]');if(b)b.setAttribute('aria-pressed',String(S.heatOn));toast(S.heatOn?'Carte thermique activée':'Carte thermique désactivée')},
- routeToggle:function(a){toggleRoute(a)},buildRoute:buildRoute,clearRoute:function(){S.routeIds=[];if(map)map.setRoute([]);renderExplore();toast('Itinéraire vidé.')},
+ routeToggle:function(a){toggleRoute(a)},buildRoute:buildRoute,clearRoute:function(){S.routeIds=[];ROUTE_RESULT=null;if(map)map.setRoute([]);renderExplore();toast('Itinéraire vidé.')},
  participate:function(a){if(CLOUD){cloudParticipate(a);return}var i=P.participating.indexOf(a),name=(P.user.name||'Vous').trim()||'Vous',list=P.eventParticipants[a]||(P.eventParticipants[a]=[]),j=list.indexOf(name);if(i>=0){P.participating.splice(i,1);if(j>=0)list.splice(j,1)}else{P.participating.push(a);if(j<0)list.push(name);celebrateParticipation()}persist();renderSheet();if(S.tab==='challenges')renderChallenges();toast(i>=0?'Participation retirée':'Tu participes à cet événement !')},remind:function(a){toggleReminder(a)},enableSmartReminders:function(){enableSmartReminders()},disableSmartReminders:function(){disableSmartReminders()},
  noop:function(){},
  openAuth:function(a){S.authNote='';showAuth(a==='signup'?'signup':'login')},
@@ -1759,31 +1765,7 @@ var ACT={
    setPoint(p[1],p[2]);if(pickMap)pickMap.fly(p[1],p[2],3);
  },
  posterRm:function(){S.draft.img=null;renderPoster()},
- sendUserMessage:function(){if(!CU||ISADMIN){toast('Connecte-toi avec un compte utilisateur pour écrire.');return}var el=document.getElementById('userChatText');sendConversationMessage(CU.uid,'user',el&&el.value)},
- openAdminConversation:function(a){if(!CU||!ISADMIN){toast('Accès réservé à l’administrateur.');return}S.chatUid=a;markConversationRead(a,'readByAdmin','user');renderProfile()},
- sendAdminReply:function(a){if(!CU||!ISADMIN){toast('Accès réservé à l’administrateur.');return}var el=document.getElementById('adminChatText');sendConversationMessage(a,'admin',el&&el.value)},
- toggleArchiveConversation:function(a){if(!CU||!ISADMIN){toast('Accès réservé à l’administrateur.');return}var archived=!!(CONVERSATIONS[a]&&CONVERSATIONS[a].archived);FBD.ref('conversations/'+a+'/archived').set(!archived).then(function(){toast(archived?'Conversation désarchivée.':'Conversation archivée.');renderProfile()}).catch(function(err){toast(permMsg(err))})},
- openAdminNotification:function(a){
-   if(!CLOUD||!CU||!ISADMIN){toast('Accès réservé à l’administrateur.');return}
-   var n=ADMIN_NOTIFS[a];if(!n)return;
-   var mark=n.readAt?Promise.resolve():FBD.ref('adminNotifications/'+a+'/readAt').set(new Date().toISOString());
-   mark.then(function(){if(ADMIN_NOTIFS[a])ADMIN_NOTIFS[a].readAt=ADMIN_NOTIFS[a].readAt||new Date().toISOString();renderNav();if(S.tab==='profile')renderProfile();var e=byId(n.eventId||a);if(e)openSheet(e.id);else toast('Cette demande n’est plus disponible.');}).catch(function(err){toast(permMsg(err))});
- },
  deleteEvent:function(a){var e=byId(a);if(!e||!isMine(e)){toast('Tu peux uniquement supprimer tes propres événements.');return}if(!window.confirm('Supprimer définitivement « '+e.title+' » ?'))return;if(!window.confirm('Dernière vérification : cette suppression est définitive. Confirmer ?'))return;if(CLOUD){cloudDeleteEvent(a);return}P.mine=P.mine.filter(function(x){return x.id!==a});P.saved=P.saved.filter(function(x){return x!==a});P.groups=P.groups.filter(function(g){return g.eventId!==a});P.reports=P.reports.filter(function(r){return r.eventId!==a});persist();if(S.sel===a)closeSheet();renderProfile();refresh();if(S.tab==='saved')renderSaved();toast('Événement supprimé.');},
- adminDeleteEvent:function(a){
-   var e=byId(a);
-   if(!CLOUD||!CU||!ISADMIN||!e||!e.ownerUid){toast('Action réservée à un administrateur authentifié.');return}
-   if(!window.confirm('Supprimer définitivement « '+e.title+' » ?'))return;
-   if(!window.confirm('Dernière vérification : cet événement sera supprimé de Firebase pour tous les utilisateurs. Confirmer ?'))return;
-   FBD.ref('events/'+a).remove().then(function(){
-     ['pub','mine','all'].forEach(function(src){delete EVSRC[src][a]});
-     mergeEV();
-     if(S.sel===a)closeSheet();
-     rerenderAll();
-     logAct(e.title,'a_event_deleted','Suppression administrateur');
-     toast('Événement supprimé pour tous les utilisateurs.');
-   }).catch(function(err){toast(permMsg(err))});
- },
  lang:function(a){setLang(a)},
  approve:function(a){
    var e=byId(a);if(!e)return;
@@ -1834,7 +1816,7 @@ document.addEventListener('click',function(ev){
   }
   var a=ev.target.closest&&ev.target.closest('[data-act]');if(!a)return;
   var s=a.dataset.act,i=s.indexOf(':'),name=i<0?s:s.slice(0,i),arg=i<0?'':s.slice(i+1);
-  if(ACT[name]){if(CLOUD&&!ISADMIN&&{approve:1,reject:1,confirmReject:1,hide:1,ignore:1,verify:1,revoke:1,adminDeleteEvent:1}[name])return;ev.preventDefault();ACT[name](arg,a,ev)}
+  if(ACT[name]){if(CLOUD&&!ISADMIN&&{approve:1,reject:1,confirmReject:1,hide:1,ignore:1,verify:1,revoke:1}[name])return;ev.preventDefault();ACT[name](arg,a,ev)}
 });
 document.addEventListener('keydown',function(ev){
   if((ev.key==='Enter'||ev.key===' ')&&ev.target.classList&&ev.target.classList.contains('top-events-stack')){ev.preventDefault();ev.target.classList.toggle('expanded');renderTopEvents();return;}
@@ -1980,7 +1962,7 @@ function startCloud(){
 }
 function listenRef(ref,cb){ref.on('value',cb,cloudErr);PRIV.push(ref)}
 function listen(path,cb){listenRef(FBD.ref(path),cb)}
-function detachPrivate(){PRIV.forEach(function(r){try{r.off()}catch(e){}});PRIV=[];PRIVEV.forEach(function(r){try{r.off()}catch(e){}});PRIVEV=[];ADMIN_NOTIFS={};CONVERSATIONS={};S.chatUid=null;EVSRC.mine={};EVSRC.all={};mergeEV();NAMES={};REV={};PART={};GRP={};OUT={};GM={};OM={}}
+function detachPrivate(){PRIV.forEach(function(r){try{r.off()}catch(e){}});PRIV=[];PRIVEV.forEach(function(r){try{r.off()}catch(e){}});PRIVEV=[];EVSRC.mine={};EVSRC.all={};mergeEV();NAMES={};REV={};PART={};GRP={};OUT={};GM={};OM={}}
 function attachPrivate(){
   var myUid=CU.uid;
   PRIVEV.push(watchEvents('mine',FBD.ref('events').orderByChild('ownerUid').equalTo(myUid)));
@@ -1990,7 +1972,6 @@ function attachPrivate(){
     listen('revoked',function(s){REV=s.val()||{};syncOwnVerified();remoteChanged()});
   }else{
     listen('revoked/'+myUid,function(s){REV={};if(s.val())REV[myUid]=s.val();syncOwnVerified();remoteChanged()});
-    listen('conversations/'+myUid,function(s){CONVERSATIONS={};if(s.exists())CONVERSATIONS[myUid]=s.val();renderNav();remoteChanged()});
   }
   listen('participants',function(s){PART=s.val()||{};rebuildPart();remoteChanged()});
   listen('groups',function(s){GRP=s.val()||{};rebuildGroups();remoteChanged()});
@@ -1998,8 +1979,6 @@ function attachPrivate(){
   listen('outings',function(s){OUT=s.val()||{};rebuildOutings();remoteChanged()});
   listen('outingMembers',function(s){OM=s.val()||{};rebuildOutings();remoteChanged()});
   if(ISADMIN){
-    listen('conversations',function(s){CONVERSATIONS=s.val()||{};renderNav();remoteChanged()});
-    listen('adminNotifications',function(s){ADMIN_NOTIFS=s.val()||{};renderNav();remoteChanged()});
     listen('reports',function(s){var v=s.val()||{};P.reports=Object.keys(v).map(function(k){var r=v[k];r.id=k;return r});remoteChanged()});
     listenRef(FBD.ref('modLog').limitToLast(30),function(s){var v=s.val()||{};P.log=Object.keys(v).map(function(k){return v[k]}).sort(function(a,b){return String(b.at).localeCompare(String(a.at))});remoteChanged()});
   }
@@ -2028,7 +2007,7 @@ function rebuildOutings(){
 
 /* auth state, profile hydration */
 function resetUserState(){
-  ISADMIN=false;ADMIN_NOTIFS={};hydrated=false;lastPhoto='';
+  ISADMIN=false;hydrated=false;lastPhoto='';
   P.user={name:'',verified:false,revokedAt:null,createdAt:new Date().toISOString(),socials:{},description:'',photo:''};
   P.saved=[];P.challenges={done:{},xp:0};P.participating=[];P.eventParticipants={};P.reminders=[];
   P.smartReminders=false;P.smartReminderSent=[];P.outingInvitations=[];P.surpriseNoticePending=true;
@@ -2105,12 +2084,6 @@ function cloudSubmit(e,now){
   }
   var wasEdit=!!editing;
   wr.then(function(){
-    if(!wasEdit&&status==='pending'){
-      var notification={eventId:id,title:p.title,date:p.date,requesterName:p.orgName||myName(),requesterUid:uid,createdAt:now};
-      return FBD.ref('adminNotifications/'+id).set(notification).then(function(){return true},function(err){toast('Demande enregistrée, mais la notification n’a pas pu être créée : '+permMsg(err));return false});
-    }
-    return true;
-  }).then(function(){
     S.editId=null;S.draft=newDraft();
     if(status==='published'){go('map');refresh();toast(t(wasEdit?'au_updated':'t_pub'));if(byId(id))openSheet(id)}
     else{go('profile');toast(t(wasEdit?'au_updated':'t_pending'))}
